@@ -50,15 +50,15 @@ data class RemoteInfo(
 
     companion object {
         fun from(m: JSONObject) = RemoteInfo(
-            addr = m.optString("addr"),
-            name = m.optString("name"),
+            addr = m.str("addr"),
+            name = m.str("name"),
             ready = m.optBoolean("ready"),
             ext = m.optBoolean("ext"),
-            extId = m.optString("ext_id"),
-            extType = m.optString("ext_type"),
+            extId = m.str("ext_id"),
+            extType = m.str("ext_type"),
             mpPresent = m.optBoolean("mp_present"),
             mpActive = m.optBoolean("mp_active"),
-            mpId = m.optString("mp_id"),
+            mpId = m.str("mp_id"),
             calib = m.optJSONArray("calib")?.ints()?.takeIf { it.size == 6 },
         )
     }
@@ -385,5 +385,8 @@ class TesterModel(private val clock: () -> Long = System::currentTimeMillis) {
         private val TIME = ThreadLocal.withInitial { SimpleDateFormat("HH:mm:ss", Locale.US) }
     }
 }
+
+/** optString, but JSON null (the dongle's "no value") becomes "" rather than "null". */
+private fun JSONObject.str(key: String) = if (isNull(key)) "" else optString(key)
 
 private fun JSONArray.ints() = (0 until length()).map { optInt(it) }

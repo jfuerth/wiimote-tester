@@ -51,6 +51,17 @@ class TesterModelTest {
     }
 
     @Test
+    fun jsonNullFieldsBecomeEmptyStrings() {
+        model.setLink(Link.OPEN)
+        msg("""{"t":"state","s":"streaming","scan":true}""")
+        msg("""{"t":"info","name":"Nintendo RVL-CNT-01","ready":true,"ext":false,"ext_id":null,"ext_type":null,"mp_id":null}""")
+        val info = model.snapshot().info
+        assertEquals("", info.extType)
+        assertEquals("", info.extId)
+        assertEquals("", info.mpId)
+    }
+
+    @Test
     fun claimedWiiRemotePlusWithoutMotionPlusIsFlagged() {
         model.setLink(Link.OPEN)
         msg("""{"t":"state","s":"streaming","scan":true}""")

@@ -266,10 +266,10 @@ private fun GyroCard(s: TesterState, vm: TesterViewModel, modifier: Modifier) {
         } else {
             listOf("Yaw", "Roll", "Pitch").forEachIndexed { i, axis ->
                 val ok = s.gyroMin[i] < -GYRO_TEST_DPS && s.gyroMax[i] > GYRO_TEST_DPS
-                val mode = if (s.gyroSlow.getOrElse(i) { true }) "" else " FAST"
                 AxisRow(
-                    axis, String.format(Locale.US, "%+5.0f°/s", s.gyroDps[i]) + mode, s.gyroDps[i], 720f,
+                    axis, String.format(Locale.US, "%+5.0f°/s", s.gyroDps[i]), s.gyroDps[i], 720f,
                     s.gyroMin[i], s.gyroMax[i], marks = listOf(-GYRO_TEST_DPS, GYRO_TEST_DPS), ok = ok,
+                    tag = if (s.gyroSlow.getOrElse(i) { true }) "" else "FAST",
                 )
             }
             s.gyroRaw?.let { Label("raw ${it.joinToString(" ")}", mono = true, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -284,6 +284,8 @@ private fun GyroCard(s: TesterState, vm: TesterViewModel, modifier: Modifier) {
 private fun AxisRow(
     name: String, valueText: String, value: Float, range: Float,
     seenMin: Float?, seenMax: Float?, marks: List<Float>, ok: Boolean,
+    /** Short label after the value, in a slot that is always reserved when not null. */
+    tag: String? = null,
 ) {
     val pass = LocalStatusColors.current.pass
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -294,14 +296,24 @@ private fun AxisRow(
             fontWeight = FontWeight.Bold,
         )
         CenterBar(value, range, seenMin, seenMax, marks, Modifier.weight(1f).height(18.dp))
-        Text(valueText, modifier = Modifier.width(96.dp), textAlign = TextAlign.End, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+        Text(
+            valueText, modifier = Modifier.width(96.dp), textAlign = TextAlign.End,
+            fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 1, softWrap = false,
+        )
+        if (tag != null) {
+            Text(
+                tag, modifier = Modifier.width(44.dp), textAlign = TextAlign.End,
+                fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                color = LocalStatusColors.current.warn.content,
+            )
+        }
     }
 }
 
 @Composable
 private fun CenterBar(value: Float, range: Float, seenMin: Float?, seenMax: Float?, marks: List<Float>, modifier: Modifier) {
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    val seen = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f)
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+    val seen = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)
     val fill = MaterialTheme.colorScheme.primary
     val tick = MaterialTheme.colorScheme.outline
     Canvas(modifier) {

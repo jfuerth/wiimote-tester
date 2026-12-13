@@ -8,7 +8,6 @@ import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import androidx.core.content.ContextCompat
-import com.hoho.android.usbserial.driver.CdcAcmSerialDriver
 import com.hoho.android.usbserial.driver.UsbSerialDriver
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
@@ -28,11 +27,9 @@ class DongleLink(
 ) : SerialInputOutputManager.Listener {
     private val app = context.applicationContext
     private val usb = app.getSystemService(Context.USB_SERVICE) as UsbManager
-    private val prober = UsbSerialProber(
-        UsbSerialProber.getDefaultProbeTable()
-            // ESP32-S3/C3 built-in USB-Serial/JTAG (CDC ACM).
-            .addProduct(0x303A, 0x1001, CdcAcmSerialDriver::class.java),
-    )
+    // Only the classic ESP32 has the Bluetooth Classic radio that Wii remotes
+    // need, and it always sits behind a USB serial bridge chip.
+    private val prober = UsbSerialProber.getDefaultProber()
 
     private var port: UsbSerialPort? = null
     private var io: SerialInputOutputManager? = null
