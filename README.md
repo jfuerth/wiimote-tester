@@ -61,7 +61,7 @@ plug it into a Linux computer and use the terminal UI.
 ## 1. Set up the toolchains
 
 ```sh
-git clone <this repository> wiimote-tester
+git clone https://github.com/jfuerth/wiimote-tester.git
 cd wiimote-tester
 ./setup.sh
 ```
