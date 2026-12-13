@@ -5,18 +5,29 @@ LEDs, battery. It also checks whether a MotionPlus is really there and its
 gyro works. A Wii Remote Plus (RVL-CNT-01-TR) has one built in; an original
 remote can have one as a plug-in adapter.
 
-An ESP32-WROOM dev board acts as a USB Bluetooth dongle. A Linux terminal UI
-talks to it over USB serial. The serial protocol is plain JSON lines (see
-[PROTOCOL.md](PROTOCOL.md)), so a side-loaded Android app can later use the
-same dongle over USB OTG.
+An ESP32-WROOM dev board acts as a USB Bluetooth dongle. Plug it into a Linux
+computer and use the terminal UI, or into an Android phone (USB OTG) and use
+the app, so you can test away from the bench. Both talk the same plain
+JSON-lines serial protocol (see [PROTOCOL.md](PROTOCOL.md)).
 
 ## Setup
 
 ```sh
-./setup.sh                 # Ubuntu packages (sudo), plus ESP-IDF and Bluepad32 vendored into tools/
+./setup.sh                 # Ubuntu packages (sudo), ESP-IDF, Bluepad32 and the Android toolchain
 ./build.sh flash           # build and flash the firmware
-host/wiimote_tester.py     # tester UI
+host/wiimote_tester.py     # tester UI on this computer
+./build.sh install         # or: build the Android app and install it over adb
 ```
+
+`setup.sh` vendors everything into `tools/`. For Android it uses an existing
+SDK if you name one, e.g. `./setup.sh --android-sdk ~/Android/Sdk` (or set
+`ANDROID_HOME`), and adds any missing packages to it; otherwise it downloads
+its own SDK into `tools/android-sdk`. It uses your `JAVA_HOME` / `java` if it is
+JDK 17 or newer (`--jdk DIR` to choose another), otherwise it downloads
+Temurin 21. `--no-firmware` and `--no-android` skip either half.
+
+`./build.sh apk` builds `android/app/build/outputs/apk/debug/app-debug.apk`
+to side-load by hand; `./build.sh test` runs the app's unit tests.
 
 `./build.sh` alone only compiles. `./build.sh monitor` opens a raw serial
 monitor. `./build.sh idf <args>` runs any `idf.py` command, for example
@@ -25,7 +36,9 @@ board's LED isn't on GPIO 2.
 
 ## Testing a remote
 
-1. Run `host/wiimote_tester.py`.
+1. Run `host/wiimote_tester.py`, or plug the dongle into your phone with a USB
+   OTG adapter. The app opens by itself (tick "always open" to skip the
+   question next time).
 2. Press the red **SYNC** button under the battery cover, or hold **1+2**.
    The dongle connects on its own; a 1+2 connection may take one extra
    attempt (see below).
@@ -59,6 +72,10 @@ solid = connected and streaming.
     PIN. A 1+2 connection needs the remote's own address instead, so we
     alternate between the two PINs on retries.
 * `host/wiimote_tester.py`: curses UI (python3 + pyserial).
+* `android/`: Kotlin + Jetpack Compose app. `DongleLink.kt` talks to the
+  dongle with usb-serial-for-android (CP210x, CH340/CH9102, FTDI and ESP32-S3
+  native USB). `TesterModel.kt` is a port of the Python UI's checklist and
+  verdict logic, with unit tests.
 
 ### Lessons learned
 

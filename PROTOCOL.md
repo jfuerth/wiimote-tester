@@ -1,9 +1,10 @@
 # Dongle serial protocol
 
-USB serial, **921600 baud, 8N1**. Keep DTR and RTS both asserted: on most ESP32
-dev boards, RTS asserted without DTR resets the chip, which drops the Wiimote.
-Linux raises both on open. Don't then drop DTR alone, which pyserial's
-`dtr=False` does first.
+USB serial, **921600 baud, 8N1**. On most ESP32 dev boards, RTS asserted
+without DTR resets the chip, which drops the Wiimote. Both asserted or both
+released is fine. Linux raises both on open, so the Python tool leaves them
+asserted (pyserial's `dtr=False` would drop DTR first). usb-serial-for-android
+opens a CP210x with both released, so the app never touches them.
 
 The protocol is line-based in both directions, so an Android app (for example
 with usb-serial-for-android) can reuse it unchanged.
