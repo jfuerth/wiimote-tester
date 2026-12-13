@@ -1,0 +1,33 @@
+diff --git a/src/components/bluepad32/bt/uni_bt_bredr.c b/src/components/bluepad32/bt/uni_bt_bredr.c
+index 955cc6f..312f52e 100644
+--- a/src/components/bluepad32/bt/uni_bt_bredr.c
++++ b/src/components/bluepad32/bt/uni_bt_bredr.c
+@@ -709,9 +709,25 @@ void uni_bt_bredr_on_hci_pin_code_request(uint16_t channel, const uint8_t* packe
+         //  bluetooth address of the wiimote backwards, if connecting by
+         //  pressing the "sync" button on the back of the wiimote, then the
+         //  PIN is the bluetooth address of the host backwards.
+-        gap_local_bd_addr(local_addr);
+-        reverse_bd_addr(local_addr, pin_code);
+-        logi("Using PIN code: \n");
++        //
++        // We can't tell which one the user pressed, so alternate between the
++        // two PINs on consecutive attempts for the same device: a failed
++        // attempt is retried automatically while the Wiimote stays in sync mode.
++        static bd_addr_t last_pin_addr;
++        static unsigned pin_attempt;
++        if (bd_addr_cmp(last_pin_addr, event_addr) == 0) {
++            pin_attempt++;
++        } else {
++            bd_addr_copy(last_pin_addr, event_addr);
++            pin_attempt = 0;
++        }
++        if (pin_attempt % 2 == 0) {
++            gap_local_bd_addr(local_addr);  // "sync" button
++            reverse_bd_addr(local_addr, pin_code);
++        } else {
++            reverse_bd_addr(event_addr, pin_code);  // 1+2 buttons
++        }
++        logi("Using PIN code (%s): \n", pin_attempt % 2 == 0 ? "sync button" : "1+2 buttons");
+         printf_hexdump(pin_code, sizeof(pin_code));
+         gap_pin_code_response_binary(event_addr, pin_code, sizeof(pin_code));
+     }
